@@ -1,0 +1,33 @@
+column_name,data_type,description,source,transformation_or_derivation,notes_or_concerns
+movieId,int64,Unique movie identifier,movies_metadata.csv,Retained from source,Primary key; no duplicates or missing values
+tmdbId,int64,TMDB movie identifier,movies_metadata.csv,Retained from source,Used to join credits and keywords
+imdb_id,str,IMDb movie identifier,movies_metadata.csv,Retained from source,Not used for modeling
+title,str,Movie title,movies_metadata.csv,Removed extra whitespace,Not used for modeling
+original_title,str,Original movie title,movies_metadata.csv,Retained from source,May differ from displayed title
+original_language,str,Original movie language,movies_metadata.csv,Retained from source,Used for modeling
+release_date,datetime64[us],Movie release date,movies_metadata.csv,Converted to datetime,Used to create release_year
+runtime,float64,Movie length in minutes,movies_metadata.csv,Converted to numeric,Used for modeling; nonpositive values may be invalid
+budget,int64,Reported production budget,movies_metadata.csv,Converted to numeric,Zero may indicate missing information
+revenue,float64,Reported movie revenue,movies_metadata.csv,Converted to numeric,Excluded to prevent leakage; zero may indicate missing information
+popularity,float64,Movie popularity score,movies_metadata.csv,Retained from source,Potential data leakage
+vote_average,float64,Average movie vote score,movies_metadata.csv,Retained from source,Potential data leakage
+vote_count,float64,Number of movie votes,movies_metadata.csv,Retained from source,Potential data leakage
+genres,str,Movie genre information,movies_metadata.csv,Retained from source,Movies may have multiple genres
+production_companies,str,Movie production companies,movies_metadata.csv,Retained from source,May contain multiple companies
+production_countries,str,Movie production countries,movies_metadata.csv,Retained from source,May contain multiple countries
+adult,bool,Adult content indicator,movies_metadata.csv,Retained as Boolean,Not used for modeling
+status,str,Movie release status,movies_metadata.csv,Retained from source,Contains 2 missing values
+genres_list,str,List of movie genres,movies_metadata.csv,Retained from source,Contains 35 missing values
+primary_genre,str,Main movie genre,movies_metadata.csv,Retained from source,Used for modeling; missing values imputed
+release_year,int32,Movie release year,movies_metadata.csv,Extracted from release_date,Used for modeling
+user_rating_mean,float64,Average audience rating,ratings.csv,Mean rating grouped by movieId,Used to define target; excluded from predictors
+user_rating_count,float64,Number of audience ratings,ratings.csv,Count grouped by movieId,Used to determine target eligibility
+user_rating_std,float64,Standard deviation of ratings,ratings.csv,Standard deviation grouped by movieId,Missing for movies with insufficient ratings
+first_rating_date,datetime64[us],Earliest audience rating date,ratings.csv,Minimum rating date by movieId,Potential data leakage
+last_rating_date,datetime64[us],Latest audience rating date,ratings.csv,Maximum rating date by movieId,Potential data leakage
+director,str,Movie director,credits_curated.csv,Joined using tmdbId,Contains 24 missing values
+top_cast,str,Main cast members,credits_curated.csv,Joined using tmdbId,Contains 90 missing values
+keywords_list,str,Movie keywords,keywords_curated.csv,Joined using tmdbId,Contains 761 missing values
+has_revenue,Int64,Positive revenue indicator,movies_metadata.csv,"1 if revenue > 0, otherwise 0",Excluded to prevent leakage
+rating_target_eligible,bool,Rating eligibility indicator,ratings.csv,True if rating count >= 20,Determines modeling eligibility
+high_user_rating,Int64,High audience rating indicator,ratings.csv,"1 if mean rating >= 3.75, otherwise 0 for eligible movies",Classification target; missing for ineligible movies
